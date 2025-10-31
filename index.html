@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feather Hills Tasting Room Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #6B0F1A 0%, #2d0a0e 100%);
+            color: #f4f1ea;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            padding: 40px;
+            color: #2d0a0e;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #6B0F1A;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #8B7355;
+            font-style: italic;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        button {
+            background: #6B0F1A;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #8B2332;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(107, 15, 26, 0.3);
+        }
+
+        .guest-card {
+            background: linear-gradient(135deg, #f9f7f3 0%, #e8dcc8 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border: 2px solid #D4AF37;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .guest-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.3);
+            border-color: #6B0F1A;
+        }
+
+        .guest-card h3 {
+            color: #6B0F1A;
+            margin-bottom: 8px;
+        }
+
+        .guest-card p {
+            color: #5a4a3a;
+            font-size: 0.95em;
+        }
+
+        .choice {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .choice:hover {
+            border-color: #6B0F1A;
+            background: #fff8f0;
+            transform: translateX(5px);
+        }
+
+        .choice.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            animation: correct 0.5s ease;
+        }
+
+        .choice.good {
+            background: #fff3cd;
+            border-color: #ffc107;
+            animation: good 0.5s ease;
+        }
+
+        .choice.poor {
+            background: #f8d7da;
+            border-color: #dc3545;
+            animation: poor 0.5s ease;
+        }
+
+        @keyframes correct {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes good {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes poor {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f9f7f3;
+            border-left: 4px solid #6B0F1A;
+        }
+
+        .feedback h4 {
+            color: #6B0F1A;
+            margin-bottom: 10px;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5em;
+            color: #6B0F1A;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #fff8f0 0%, #f9f7f3 100%);
+            border-radius: 10px;
+            border: 2px solid #D4AF37;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6B0F1A 0%, #D4AF37 100%);
+            transition: width 0.5s ease;
+        }
+
+        .scenario-text {
+            background: #f9f7f3;
+            padding: 20px;
+            border-radius: 10px;
+            font-style: italic;
+            color: #5a4a3a;
+            margin: 20px 0;
+            border-left: 4px solid #D4AF37;
+        }
+
+        .rank-display {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .rank-display .rank {
+            font-size: 2.5em;
+            color: #6B0F1A;
+            margin: 15px 0;
+        }
+
+        .rank-display .stars {
+            font-size: 2em;
+            color: #D4AF37;
+        }
+
+        .wine-learned {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #6B0F1A;
+        }
+
+        .wine-learned h4 {
+            color: #6B0F1A;
+            margin-bottom: 5px;
+        }
+
+        .intro-section {
+            margin: 30px 0;
+            line-height: 1.8;
+        }
+
+        .intro-section p {
+            margin: 15px 0;
+            color: #5a4a3a;
+        }
+
+        .intro-section ul {
+            margin: 15px 0 15px 30px;
+            color: #5a4a3a;
+        }
+
+        .intro-section li {
+            margin: 8px 0;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #fff8f0 0%, #f9f7f3 100%);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #D4AF37;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .tagline {
+                font-size: 0.95em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active">
+            <h1>🍷 Feather Hills</h1>
+            <h1>Tasting Room Challenge</h1>
+            <p class="tagline">Master the art of wine service, one conversation at a time</p>
+
+            <div class="intro-section">
+                <p>Welcome to Feather Hills' interactive training game! This isn't boring flash cards—this is real practice with real scenarios.</p>
+
+                <div class="highlight">
+                    <h3>How It Works:</h3>
+                    <ul>
+                        <li>Choose a guest type to serve</li>
+                        <li>Navigate the 5 touchpoints of service</li>
+                        <li>Make conversation choices at each step</li>
+                        <li>Get immediate feedback on your choices</li>
+                        <li>Earn points and level up your skills!</li>
+                    </ul>
+                </div>
+
+                <p><strong>Goal:</strong> Practice makes perfect. Play through different scenarios to build confidence and learn the wines. Each playthrough takes about 5-10 minutes.</p>
+
+                <p><strong>Remember:</strong> There's no pressure here. Make mistakes, learn, and try again. By the time you're done, you'll know more about our wines than the average guest!</p>
+            </div>
+
+            <button onclick="startGame()">Start Training</button>
+        </div>
+
+        <!-- Guest Selection Screen -->
+        <div id="guest-selection-screen" class="screen">
+            <h1>Choose Your Guest</h1>
+            <p class="tagline">Each guest type teaches you different scenarios</p>
+
+            <div class="guest-card" onclick="selectGuest('fiona')">
+                <h3>👩 First-Timer Fiona</h3>
+                <p>Doesn't know much about wine, a little nervous. Needs guidance and a warm welcome. Perfect for practicing your greeting and building confidence.</p>
+            </div>
+
+            <div class="guest-card" onclick="selectGuest('sally')">
+                <h3>🍬 Sweet Wine Sally</h3>
+                <p>"I like sweet wines!" Easy to please but needs help exploring. Great for learning semi-sweet and sweet wines.</p>
+            </div>
+
+            <div class="guest-card" onclick="selectGuest('brad')">
+                <h3>🍖 BBQ Brad</h3>
+                <p>Casual guy here for recommendations. "What pairs with BBQ?" Perfect for practicing food pairings and approachable wines.</p>
+            </div>
+
+            <button onclick="backToWelcome()">Back</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="score-display">
+                Round <span id="round-number">1</span> of 5 | Score: <span id="current-score">0</span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 20%"></div>
+            </div>
+
+            <div id="scenario-content">
+                <!-- Dynamic content loads here -->
+            </div>
+
+            <div id="choices-container">
+                <!-- Choices load here -->
+            </div>
+
+            <div id="feedback-container">
+                <!-- Feedback appears here -->
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="screen">
+            <h1>Tasting Complete!</h1>
+
+            <div class="rank-display">
+                <div class="score-display">
+                    Final Score: <span id="final-score">0</span> / 500
+                </div>
+                <div class="stars" id="stars"></div>
+                <div class="rank" id="rank-text"></div>
+            </div>
+
+            <h3 style="color: #6B0F1A; margin-top: 30px;">What You Learned:</h3>
+            <div id="wines-learned-container">
+                <!-- Wines learned appear here -->
+            </div>
+
+            <div class="highlight" style="margin-top: 30px;">
+                <p><strong>Keep practicing!</strong> Each scenario teaches different wines and conversation techniques. Try another guest type to expand your knowledge.</p>
+            </div>
+
+            <button onclick="playAgain()">Play Again</button>
+            <button onclick="backToWelcome()" style="background: #8B7355;">Back to Start</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            guest: null,
+            round: 1,
+            score: 0,
+            winesLearned: new Set(),
+            currentScenario: null
+        };
+
+        // Guest Data
+        const guests = {
+            fiona: {
+                name: "First-Timer Fiona",
+                description: "Nervous but excited. Doesn't know wine.",
+                scenarios: [
+                    {
+                        round: 1,
+                        title: "The Greeting",
+                        scenario: "A young woman walks in and stops near the door, looking around uncertainly.",
+                        choices: [
+                            {
+                                text: '"Hi! Welcome to Feather Hills! I\'m Sarah. Have you ever been here before?"',
+                                points: 100,
+                                feedback: "✅ Perfect! You took control immediately with warmth and energy. You invited her to engage and made her feel welcome. This is exactly right.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"Welcome! First time here?"',
+                                points: 60,
+                                feedback: "👍 Good! Friendly and gets to the point, but you could be more inviting and take more control of the conversation.",
+                                type: "good"
+                            },
+                            {
+                                text: '"Hey."',
+                                points: 20,
+                                feedback: "❌ Too casual and doesn't invite engagement. Fiona needs warmth and guidance to feel comfortable.",
+                                type: "poor"
+                            }
+                        ]
+                    },
+                    {
+                        round: 2,
+                        title: "Introducing the Winery",
+                        scenario: 'Fiona comes to the bar. She says "I don\'t know much about wine..."',
+                        choices: [
+                            {
+                                text: '"Perfect! I\'ll walk you through everything. Do you usually prefer dry wines or sweet wines?"',
+                                points: 100,
+                                feedback: "✅ Excellent! You took pressure off her and asked a discovery question. Now you can tailor the experience to her taste.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"No worries! Let me tell you about all our wines." [Start listing wines]',
+                                points: 40,
+                                feedback: "⚠️ You\'re being helpful, but overwhelming her with info. Ask questions first to understand her preferences.",
+                                type: "poor"
+                            },
+                            {
+                                text: '"That\'s okay! Our wines are pretty easy to understand."',
+                                points: 60,
+                                feedback: "👍 Reassuring, but you missed the chance to ask what she likes. Always ask discovery questions.",
+                                type: "good"
+                            }
+                        ]
+                    },
+                    {
+                        round: 3,
+                        title: "The Tasting - Choosing the First Wine",
+                        scenario: 'Fiona says "I think I like sweet wines?" She sounds uncertain.',
+                        choices: [
+                            {
+                                text: 'Pour Sam\'s Choice: "Let me start you with Sam\'s Choice. See this dog on the label? That\'s Sam—he\'s the reason this winery exists!"',
+                                points: 100,
+                                feedback: "✅ Perfect! Sam's Choice is off-dry (great for her preference) AND has that memorable dog story. You\'re building connection while matching her taste.",
+                                type: "correct",
+                                wine: "Sam's Choice"
+                            },
+                            {
+                                text: 'Pour Saluki White: "This is Saluki White, our semi-sweet option."',
+                                points: 60,
+                                feedback: "👍 Good choice for sweetness level, but you missed the storytelling opportunity. Sam\'s Choice has that dog story that makes it memorable.",
+                                type: "good",
+                                wine: "Saluki White"
+                            },
+                            {
+                                text: 'Pour Vidal Blanc: "Let\'s start with our award-winner, Vidal Blanc!"',
+                                points: 30,
+                                feedback: "⚠️ Vidal Blanc is amazing, but it\'s dry. She said she likes sweet! Always listen to guest preferences.",
+                                type: "poor",
+                                wine: "Vidal Blanc"
+                            }
+                        ]
+                    },
+                    {
+                        round: 4,
+                        title: "The Upsell",
+                        scenario: 'Fiona loved the Sam\'s Choice! She says "That was really good!"',
+                        choices: [
+                            {
+                                text: '"I knew you\'d love it! Would you like to take a bottle home? With your tasting, you get a discount."',
+                                points: 100,
+                                feedback: "✅ Perfect! You acknowledged her enjoyment, made a clear offer, and mentioned the discount. Natural and inviting.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"Great! That one is $18."',
+                                points: 40,
+                                feedback: "⚠️ You stated the price but didn\'t invite her to purchase. Always make the offer!",
+                                type: "poor"
+                            },
+                            {
+                                text: '"Awesome! Most people who try that end up taking a bottle home."',
+                                points: 70,
+                                feedback: "👍 Good social proof, but you didn\'t actually ask if she wants to buy it. Be more direct with the invitation.",
+                                type: "good"
+                            }
+                        ]
+                    },
+                    {
+                        round: 5,
+                        title: "The Farewell",
+                        scenario: 'Fiona bought a bottle and is leaving. How do you close?',
+                        choices: [
+                            {
+                                text: '"Thanks for coming in! Where are you headed next? If you\'re exploring wineries, you should check out our vineyard location!"',
+                                points: 100,
+                                feedback: "✅ Perfect! You thanked her, asked where she\'s going, and gave her a reason to visit again. This is the full farewell touchpoint.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"Thanks! Have a good one!"',
+                                points: 40,
+                                feedback: "⚠️ Too brief. You missed the chance to invite her back or recommend the vineyard location.",
+                                type: "poor"
+                            },
+                            {
+                                text: '"Thank you so much for visiting! Come back anytime!"',
+                                points: 70,
+                                feedback: "👍 Warm and friendly, but you could ask where she\'s going next to personalize the recommendation.",
+                                type: "good"
+                            }
+                        ]
+                    }
+                ]
+            },
+            sally: {
+                name: "Sweet Wine Sally",
+                description: "Knows she likes sweet wines.",
+                scenarios: [
+                    {
+                        round: 1,
+                        title: "The Greeting",
+                        scenario: "Sally walks in with confidence. She seems to know what she wants.",
+                        choices: [
+                            {
+                                text: '"Welcome to Feather Hills! Have you been here before?"',
+                                points: 100,
+                                feedback: "✅ Perfect! Warm greeting and discovery question. Works for all guests.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"Hi there! What can I get you?"',
+                                points: 60,
+                                feedback: "👍 Friendly, but you skipped the discovery phase. Always ask if they\'ve been here first.",
+                                type: "good"
+                            },
+                            {
+                                text: '"Welcome!"',
+                                points: 40,
+                                feedback: "⚠️ Too brief. You need to engage and take control of the conversation.",
+                                type: "poor"
+                            }
+                        ]
+                    },
+                    {
+                        round: 2,
+                        title: "Introducing the Winery",
+                        scenario: 'Sally says "I LOVE sweet wines. What do you have?"',
+                        choices: [
+                            {
+                                text: '"Perfect! We have several great options. Let me walk you through a tasting of our semi-sweet and sweet wines."',
+                                points: 100,
+                                feedback: "✅ Excellent! You acknowledged her preference and guided her toward a tasting. This builds value.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"Our sweetest white is Chaucer Blanc and our sweetest red is Saluki Red."',
+                                points: 50,
+                                feedback: "⚠️ Accurate but transactional. You missed the chance to offer a tasting experience.",
+                                type: "poor"
+                            },
+                            {
+                                text: '"Great! We have some really good sweet wines. Want to try some?"',
+                                points: 70,
+                                feedback: "👍 Good enthusiasm, but be more specific. Mention the tasting and what you\'ll walk her through.",
+                                type: "good"
+                            }
+                        ]
+                    },
+                    {
+                        round: 3,
+                        title: "The Tasting - Sweet Wine Progression",
+                        scenario: "You're starting Sally's sweet wine tasting. Which wine first?",
+                        choices: [
+                            {
+                                text: 'Start with Saluki Blush: "Let\'s start with our semi-sweet Saluki Blush—3% residual sugar, perfect balance."',
+                                points: 100,
+                                feedback: "✅ Perfect! Start with semi-sweet and work toward sweeter. This is the right progression.",
+                                type: "correct",
+                                wine: "Saluki Blush"
+                            },
+                            {
+                                text: 'Start with Saluki Red: "Let\'s go straight to our sweetest red—7% residual sugar!"',
+                                points: 50,
+                                feedback: "⚠️ Too sweet too fast! Start with semi-sweet to build a tasting progression.",
+                                type: "poor",
+                                wine: "Saluki Red"
+                            },
+                            {
+                                text: 'Start with Sam\'s Choice: "This is Sam\'s Choice—off-dry with a great story!"',
+                                points: 80,
+                                feedback: "👍 Good choice! Off-dry is a great start, though Saluki Blush (semi-sweet) might be even better for someone who loves sweet wines.",
+                                type: "good",
+                                wine: "Sam's Choice"
+                            }
+                        ]
+                    },
+                    {
+                        round: 4,
+                        title: "The Upsell",
+                        scenario: 'Sally loved the Saluki Blush and the Chaucer Blanc. "Both were so good!"',
+                        choices: [
+                            {
+                                text: '"Why not grab both? One for now, one for later!"',
+                                points: 100,
+                                feedback: "✅ Perfect! You made it easy to buy multiple bottles without being pushy.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"Which one did you like better?"',
+                                points: 50,
+                                feedback: "⚠️ You\'re making her choose. She liked both—offer both!",
+                                type: "poor"
+                            },
+                            {
+                                text: '"I love that you liked both! Want to take a bottle home?"',
+                                points: 70,
+                                feedback: "👍 Good, but you said \'a bottle\' (singular). Suggest taking both!",
+                                type: "good"
+                            }
+                        ]
+                    },
+                    {
+                        round: 5,
+                        title: "The Farewell",
+                        scenario: 'Sally bought 2 bottles and is leaving happy.',
+                        choices: [
+                            {
+                                text: '"Thank you! Are you local? We\'d love to see you back—follow us on Facebook for live music and events!"',
+                                points: 100,
+                                feedback: "✅ Perfect! You thanked her, asked if she\'s local, and gave her a way to stay connected. Great closing.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"Thanks for coming in!"',
+                                points: 40,
+                                feedback: "⚠️ Too brief! You missed the opportunity to invite her back or mention events.",
+                                type: "poor"
+                            },
+                            {
+                                text: '"Thank you so much! Come back anytime!"',
+                                points: 70,
+                                feedback: "👍 Warm but generic. Personalize it by asking if she\'s local or mentioning specific events.",
+                                type: "good"
+                            }
+                        ]
+                    }
+                ]
+            },
+            brad: {
+                name: "BBQ Brad",
+                description: "Casual guy, wants BBQ pairings.",
+                scenarios: [
+                    {
+                        round: 1,
+                        title: "The Greeting",
+                        scenario: "Brad walks in wearing a BBQ sauce-stained shirt. He's friendly and relaxed.",
+                        choices: [
+                            {
+                                text: '"Welcome to Feather Hills! First time here?"',
+                                points: 100,
+                                feedback: "✅ Perfect! Casual and friendly—matches his vibe.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"Welcome! What brings you in today?"',
+                                points: 80,
+                                feedback: "👍 Good! Though asking \'first time here\' is slightly better for control.",
+                                type: "good"
+                            },
+                            {
+                                text: '"Good afternoon, sir. Welcome to our establishment."',
+                                points: 40,
+                                feedback: "⚠️ Too formal for Brad! Match your energy to the guest.",
+                                type: "poor"
+                            }
+                        ]
+                    },
+                    {
+                        round: 2,
+                        title: "Introducing the Winery",
+                        scenario: 'Brad says "I\'m having a BBQ this weekend. What goes with ribs?"',
+                        choices: [
+                            {
+                                text: '"Perfect! We have some great BBQ wines. Let me pour you a couple that\'ll be perfect for ribs."',
+                                points: 100,
+                                feedback: "✅ Excellent! You acknowledged his need and offered a solution. Now guide him to the wines.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"We have lots of reds that would work."',
+                                points: 50,
+                                feedback: "⚠️ Too vague. Be specific and confident with your recommendation.",
+                                type: "poor"
+                            },
+                            {
+                                text: '"Great question! Red wines usually pair well with BBQ."',
+                                points: 70,
+                                feedback: "👍 True, but not specific enough. Name the wines and offer to pour them.",
+                                type: "good"
+                            }
+                        ]
+                    },
+                    {
+                        round: 3,
+                        title: "The Tasting - The BBQ Wine",
+                        scenario: "Which wine do you pour for Brad's BBQ?",
+                        choices: [
+                            {
+                                text: 'Happy Accident: "This is our BBQ wine! Early-harvest Chambourcin, and here\'s the secret—you can serve it chilled!"',
+                                points: 100,
+                                feedback: "✅ Perfect! Happy Accident is literally called the BBQ wine. Chillable red for summer BBQs = game changer.",
+                                type: "correct",
+                                wine: "Happy Accident"
+                            },
+                            {
+                                text: 'Chambourcin Reserve: "This is our flagship wine—aged in oak, pairs great with grilled meats."',
+                                points: 70,
+                                feedback: "👍 Good wine, but it\'s expensive and formal. Happy Accident is literally made for this!",
+                                type: "good",
+                                wine: "Chambourcin Reserve"
+                            },
+                            {
+                                text: 'Vidal Blanc: "This white wine is really refreshing for summer!"',
+                                points: 30,
+                                feedback: "⚠️ He asked for BBQ pairings! White wine doesn\'t match ribs. Listen to what he needs.",
+                                type: "poor",
+                                wine: "Vidal Blanc"
+                            }
+                        ]
+                    },
+                    {
+                        round: 4,
+                        title: "The Upsell",
+                        scenario: 'Brad: "Dude, that\'s perfect! I can chill red wine? Game changer!"',
+                        choices: [
+                            {
+                                text: '"Right?! Grab a couple bottles for the BBQ. You can serve one chilled and one room temp to see what people like."',
+                                points: 100,
+                                feedback: "✅ Perfect! Practical suggestion that makes sense for his BBQ. Easy yes.",
+                                type: "correct"
+                            },
+                            {
+                                text: '"Want to buy some?"',
+                                points: 40,
+                                feedback: "⚠️ Too blunt. Give him a reason and make it specific (2-3 bottles for his BBQ).",
+                                type: "poor"
+                            },
+                            {
+                                text: '"You should definitely get a bottle for your BBQ!"',
+                                points: 70,
+                                feedback: "👍 Good, but suggest multiple bottles. BBQ = multiple people = multiple bottles needed!",
+                                type: "good"
+                            }
+                        ]
+                    },
+                    {
+                        round: 5,
+                        title: "The Farewell",
+                        scenario: 'Brad bought 3 bottles of Happy Accident for his BBQ.',
+                        choices: [
+                            {
+                                text: '"Awesome! Your BBQ is going to be a hit. If people love it, come back and grab more. We\'re open all weekend!"',
+                                points: 100,
+                                feedback: "✅ Perfect! You reinforced his good choice, invited him back, and gave him a practical reason (people will love it, need more).",
+                                type: "correct"
+                            },
+                            {
+                                text: '"Thanks! Enjoy!"',
+                                points: 40,
+                                feedback: "⚠️ Too brief. You could\'ve invited him back or mentioned he can get more.",
+                                type: "poor"
+                            },
+                            {
+                                text: '"Thanks for coming in! Have a great BBQ!"',
+                                points: 70,
+                                feedback: "👍 Friendly, but you missed the invite to come back if he needs more bottles.",
+                                type: "good"
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        function startGame() {
+            document.getElementById('welcome-screen').classList.remove('active');
+            document.getElementById('guest-selection-screen').classList.add('active');
+        }
+
+        function backToWelcome() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('welcome-screen').classList.add('active');
+            resetGame();
+        }
+
+        function selectGuest(guestId) {
+            gameState.guest = guests[guestId];
+            gameState.round = 1;
+            gameState.score = 0;
+            gameState.winesLearned = new Set();
+
+            document.getElementById('guest-selection-screen').classList.remove('active');
+            document.getElementById('game-screen').classList.add('active');
+
+            loadRound();
+        }
+
+        function loadRound() {
+            const scenario = gameState.guest.scenarios[gameState.round - 1];
+            gameState.currentScenario = scenario;
+
+            document.getElementById('round-number').textContent = gameState.round;
+            document.getElementById('current-score').textContent = gameState.score;
+
+            const progress = (gameState.round / 5) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+
+            document.getElementById('scenario-content').innerHTML = `
+                <h2 style="color: #6B0F1A; margin-bottom: 15px;">${scenario.title}</h2>
+                <div class="scenario-text">${scenario.scenario}</div>
+            `;
+
+            const choicesHtml = scenario.choices.map((choice, index) => `
+                <div class="choice" onclick="makeChoice(${index})">
+                    ${choice.text}
+                </div>
+            `).join('');
+
+            document.getElementById('choices-container').innerHTML = choicesHtml;
+            document.getElementById('feedback-container').innerHTML = '';
+        }
+
+        function makeChoice(choiceIndex) {
+            const scenario = gameState.currentScenario;
+            const choice = scenario.choices[choiceIndex];
+
+            // Disable all choices
+            document.querySelectorAll('.choice').forEach(c => {
+                c.style.pointerEvents = 'none';
+                c.style.opacity = '0.6';
+            });
+
+            // Highlight selected choice
+            const selectedChoice = document.querySelectorAll('.choice')[choiceIndex];
+            selectedChoice.style.opacity = '1';
+            selectedChoice.classList.add(choice.type);
+
+            // Update score
+            gameState.score += choice.points;
+            document.getElementById('current-score').textContent = gameState.score;
+
+            // Track wines learned
+            if (choice.wine) {
+                gameState.winesLearned.add(choice.wine);
+            }
+
+            // Show feedback
+            const feedbackHtml = `
+                <div class="feedback">
+                    <h4>Points Earned: +${choice.points}</h4>
+                    <p>${choice.feedback}</p>
+                    <button onclick="nextRound()">
+                        ${gameState.round < 5 ? 'Next Round' : 'See Results'}
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('feedback-container').innerHTML = feedbackHtml;
+        }
+
+        function nextRound() {
+            if (gameState.round < 5) {
+                gameState.round++;
+                loadRound();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('game-screen').classList.remove('active');
+            document.getElementById('results-screen').classList.add('active');
+
+            const score = gameState.score;
+            document.getElementById('final-score').textContent = score;
+
+            let rank, stars;
+            if (score >= 450) {
+                rank = "Tasting Room Master";
+                stars = "⭐⭐⭐";
+            } else if (score >= 350) {
+                rank = "Confident Server";
+                stars = "⭐⭐";
+            } else if (score >= 250) {
+                rank = "Getting There";
+                stars = "⭐";
+            } else {
+                rank = "Keep Practicing";
+                stars = "💪";
+            }
+
+            document.getElementById('rank-text').textContent = rank;
+            document.getElementById('stars').textContent = stars;
+
+            // Show wines learned
+            const winesHtml = Array.from(gameState.winesLearned).map(wine => `
+                <div class="wine-learned">
+                    <h4>${wine}</h4>
+                    <p>You practiced talking about this wine!</p>
+                </div>
+            `).join('');
+
+            if (winesHtml) {
+                document.getElementById('wines-learned-container').innerHTML = `
+                    <h4 style="color: #6B0F1A; margin: 15px 0;">Wines You Practiced:</h4>
+                    ${winesHtml}
+                `;
+            } else {
+                document.getElementById('wines-learned-container').innerHTML = `
+                    <p>Try different choices next time to learn about specific wines!</p>
+                `;
+            }
+        }
+
+        function playAgain() {
+            document.getElementById('results-screen').classList.remove('active');
+            document.getElementById('guest-selection-screen').classList.add('active');
+            resetGame();
+        }
+
+        function resetGame() {
+            gameState = {
+                guest: null,
+                round: 1,
+                score: 0,
+                winesLearned: new Set(),
+                currentScenario: null
+            };
+        }
+    </script>
+</body>
+</html>
